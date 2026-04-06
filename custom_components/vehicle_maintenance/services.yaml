@@ -1,0 +1,132 @@
+add_vehicle:
+  name: Add Vehicle
+  description: Add a vehicle to vehicle maintenance tracking.
+  fields:
+    vehicle_id:
+      name: Vehicle ID
+      required: true
+      selector:
+        text:
+    name:
+      name: Name
+      required: true
+      selector:
+        text:
+    odometer_source_type:
+      name: Odometer Source Type
+      required: true
+      selector:
+        select:
+          options:
+            - entity
+            - manual
+    odometer_entity:
+      name: Odometer Entity
+      required: false
+      selector:
+        entity:
+    manual_odometer:
+      name: Manual Odometer
+      required: false
+      selector:
+        number:
+          min: 0
+          mode: box
+    due_soon_miles:
+      name: Due Soon Miles
+      required: false
+      selector:
+        number:
+          min: 0
+          mode: box
+
+add_task:
+  name: Add Task
+  description: Add a vehicle maintenance task.
+  fields:
+    vehicle_id:
+      name: Vehicle ID
+      required: true
+      selector:
+        text:
+    title:
+      name: Title
+      required: true
+      selector:
+        text:
+    interval_miles:
+      name: Interval Miles
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    interval_months:
+      name: Interval Months
+      required: false
+      selector:
+        number:
+          min: 1
+          mode: box
+    last_service_mileage:
+      name: Last Service Mileage
+      required: false
+      selector:
+        number:
+          min: 0
+          mode: box
+    last_service_date:
+      name: Last Service Date
+      required: false
+      selector:
+        date:
+    icon:
+      name: Icon
+      required: false
+      selector:
+        icon:
+
+set_odometer:
+  name: Set Odometer
+  description: Set the odometer value for a manual vehicle.
+  fields:
+    vehicle_id:
+      name: Vehicle ID
+      required: true
+      selector:
+        text:
+    odometer:
+      name: Odometer
+      required: true
+      selector:
+        number:
+          min: 0
+          mode: box
+
+mark_task_completed:
+  name: Mark Task Completed
+  description: Mark a vehicle maintenance task completed at the current or supplied mileage.
+  fields:
+    task_id:
+      name: Task ID
+      required: false
+      selector:
+        text:
+    entity_id:
+      name: Entity ID
+      required: false
+      selector:
+        entity:
+          domain: binary_sensor
+    completed_mileage:
+      name: Completed Mileage
+      required: false
+      selector:
+        number:
+          min: 0
+          mode: box
+    completed_date:
+      name: Completed Date
+      required: false
+      selector:
+        date:
