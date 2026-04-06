@@ -56,7 +56,7 @@ add_task:
         text:
     interval_miles:
       name: Interval Miles
-      required: true
+      required: false
       selector:
         number:
           min: 1

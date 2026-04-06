@@ -27,8 +27,8 @@ class TaskRecord:
     task_id: str
     vehicle_id: str
     title: str
-    interval_miles: int
-    last_service_mileage: float
+    interval_miles: int | None = None
+    last_service_mileage: float | None = None
     last_service_date: str | None = None
     interval_months: int | None = None
     icon: str | None = None

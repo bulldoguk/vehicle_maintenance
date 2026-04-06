@@ -44,7 +44,7 @@ ADD_TASK_SCHEMA = vol.Schema(
         vol.Required("vehicle_id"): str,
         vol.Required("title"): str,
         vol.Optional("task_id"): str,
-        vol.Required("interval_miles"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+        vol.Optional("interval_miles"): vol.All(vol.Coerce(int), vol.Range(min=1)),
         vol.Optional("interval_months"): vol.All(vol.Coerce(int), vol.Range(min=1)),
         vol.Optional("last_service_mileage"): vol.Coerce(float),
         vol.Optional("last_service_date"): str,
@@ -141,13 +141,17 @@ async def _async_register_services(hass: HomeAssistant) -> None:
         vehicle = manager.get_vehicle(vehicle_id)
         if vehicle is None:
             raise ValueError(f"Unknown vehicle_id: {vehicle_id}")
+        if data.get("interval_miles") is None and data.get("interval_months") is None:
+            raise ValueError("interval_miles or interval_months is required")
 
         task_id = slugify(data.get("task_id") or f"{vehicle_id}_{data['title']}")
         if manager.get_task(task_id) is not None:
             raise ValueError(f"Task already exists: {task_id}")
         current_mileage = manager.get_current_mileage(vehicle_id)
-        last_service_mileage = data.get("last_service_mileage", current_mileage)
-        if last_service_mileage is None:
+        last_service_mileage = data.get("last_service_mileage")
+        if last_service_mileage is None and data.get("interval_miles") is not None:
+            last_service_mileage = current_mileage
+        if data.get("interval_miles") is not None and last_service_mileage is None:
             raise ValueError("last_service_mileage is required when current mileage is unavailable")
 
         last_service_date = data.get("last_service_date") or date.today().isoformat()
@@ -155,7 +159,7 @@ async def _async_register_services(hass: HomeAssistant) -> None:
             task_id=task_id,
             vehicle_id=vehicle_id,
             title=data["title"],
-            interval_miles=data["interval_miles"],
+            interval_miles=data.get("interval_miles"),
             interval_months=data.get("interval_months"),
             last_service_mileage=last_service_mileage,
             last_service_date=last_service_date,

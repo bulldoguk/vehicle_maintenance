@@ -124,11 +124,19 @@ class VehicleMaintenanceManager:
         miles_since_service = (
             None
             if current_mileage is None
+            or task.interval_miles is None
+            or task.last_service_mileage is None
             else round(current_mileage - task.last_service_mileage, 1)
         )
-        next_due_mileage = round(task.last_service_mileage + task.interval_miles, 1)
+        next_due_mileage = (
+            None
+            if task.interval_miles is None or task.last_service_mileage is None
+            else round(task.last_service_mileage + task.interval_miles, 1)
+        )
         miles_remaining = (
-            None if current_mileage is None else round(next_due_mileage - current_mileage, 1)
+            None
+            if current_mileage is None or next_due_mileage is None
+            else round(next_due_mileage - current_mileage, 1)
         )
 
         next_due_date = None
@@ -139,7 +147,11 @@ class VehicleMaintenanceManager:
                 next_due_date = parsed + relativedelta(months=task.interval_months)
                 due_by_date = date.today() >= next_due_date
 
-        due_by_mileage = current_mileage is not None and current_mileage >= next_due_mileage
+        due_by_mileage = (
+            current_mileage is not None
+            and next_due_mileage is not None
+            and current_mileage >= next_due_mileage
+        )
         is_due = bool(due_by_mileage or due_by_date)
 
         if due_by_mileage and due_by_date:
