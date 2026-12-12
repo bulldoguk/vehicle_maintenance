@@ -60,7 +60,7 @@ class GasPurchaseRecord:
     purchase_id: str
     vehicle_id: str
     vehicle_name: str
-    purchase_date: str      # ISO date "YYYY-MM-DD"
+    purchase_date: str  # ISO date "YYYY-MM-DD"
     mileage: float | None
     gallons: float | None
     total_cost: float | None
@@ -86,21 +86,13 @@ class VehicleMaintenanceStore:
             return
 
         self.vehicles = {
-            item["vehicle_id"]: VehicleRecord(**item)
-            for item in data.get("vehicles", [])
+            item["vehicle_id"]: VehicleRecord(**item) for item in data.get("vehicles", [])
         }
-        self.tasks = {
-            item["task_id"]: TaskRecord(**item)
-            for item in data.get("tasks", [])
-        }
+        self.tasks = {item["task_id"]: TaskRecord(**item) for item in data.get("tasks", [])}
         self.service_history = [
-            ServiceHistoryRecord(**item)
-            for item in data.get("service_history", [])
+            ServiceHistoryRecord(**item) for item in data.get("service_history", [])
         ]
-        self.gas_purchases = [
-            GasPurchaseRecord(**item)
-            for item in data.get("gas_purchases", [])
-        ]
+        self.gas_purchases = [GasPurchaseRecord(**item) for item in data.get("gas_purchases", [])]
 
     async def async_save(self) -> None:
         await self._store.async_save(

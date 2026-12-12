@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import replace
 from datetime import date, timedelta
-import logging
 from typing import Any
 from uuid import uuid4
 
@@ -40,10 +40,9 @@ from .const import (
     ATTR_ODOMETER_STATUS,
     ATTR_SERVICE_HISTORY,
     ATTR_SERVICE_HISTORY_COUNT,
-    ATTR_SERVICE_COST,
-    ATTR_TASK_CATEGORY,
     ATTR_SOURCE_ENTITY,
     ATTR_SOURCE_TYPE,
+    ATTR_TASK_CATEGORY,
     ATTR_VEHICLE_ID,
     ATTR_VEHICLE_NAME,
     DEFAULT_DUE_SOON_DAYS,
@@ -136,9 +135,7 @@ class VehicleMaintenanceManager:
         )
 
     def get_tasks_for_vehicle(self, vehicle_id: str) -> list[TaskRecord]:
-        return [
-            task for task in self.store.tasks.values() if task.vehicle_id == vehicle_id
-        ]
+        return [task for task in self.store.tasks.values() if task.vehicle_id == vehicle_id]
 
     def _ensure_new_task_vehicle_selection(self) -> None:
         options = [vehicle.vehicle_id for vehicle in self.get_vehicle_records()]
@@ -173,7 +170,9 @@ class VehicleMaintenanceManager:
             return {
                 "current_mileage": None,
                 "status": "invalid_source",
-                "error": f"Vehicle {vehicle.vehicle_id} does not have a valid odometer source configured",
+                "error": (
+                    f"Vehicle {vehicle.vehicle_id} does not have a valid odometer source configured"
+                ),
             }
 
         state = self.hass.states.get(vehicle.odometer_entity)
@@ -188,7 +187,8 @@ class VehicleMaintenanceManager:
                 "current_mileage": None,
                 "status": "entity_unavailable",
                 "error": (
-                    f"Odometer entity {vehicle.odometer_entity} is currently {state.state or 'empty'}"
+                    f"Odometer entity {vehicle.odometer_entity} is currently "
+                    f"{state.state or 'empty'}"
                 ),
             }
 
@@ -204,7 +204,8 @@ class VehicleMaintenanceManager:
                 "current_mileage": None,
                 "status": "non_numeric_state",
                 "error": (
-                    f"Odometer entity {vehicle.odometer_entity} has a non-numeric state: {state.state}"
+                    f"Odometer entity {vehicle.odometer_entity} has a non-numeric state: "
+                    f"{state.state}"
                 ),
             }
         if mileage < 0:
@@ -240,9 +241,7 @@ class VehicleMaintenanceManager:
                 f"Odometer entity {entity_id} has a non-numeric state: {state.state}"
             ) from err
         if mileage < 0:
-            raise ValueError(
-                f"Odometer entity {entity_id} has a negative value: {state.state}"
-            )
+            raise ValueError(f"Odometer entity {entity_id} has a negative value: {state.state}")
 
     def get_vehicle_sensor_attributes(self, vehicle_id: str) -> dict[str, Any]:
         vehicle = self.get_vehicle(vehicle_id)
@@ -376,9 +375,7 @@ class VehicleMaintenanceManager:
         )
         due_soon_days = 1 if task.interval_days is not None else DEFAULT_DUE_SOON_DAYS
         is_due_soon_by_date = (
-            days_remaining is not None
-            and days_remaining >= 0
-            and days_remaining <= due_soon_days
+            days_remaining is not None and days_remaining >= 0 and days_remaining <= due_soon_days
         )
         is_due_soon = not is_due and (is_due_soon_by_mileage or is_due_soon_by_date)
 
@@ -410,9 +407,7 @@ class VehicleMaintenanceManager:
             if abs(mileage_progress - date_progress) < 0.05:
                 next_due_trigger = "both"
             else:
-                next_due_trigger = (
-                    "mileage" if mileage_progress > date_progress else "date"
-                )
+                next_due_trigger = "mileage" if mileage_progress > date_progress else "date"
         elif mileage_progress is not None:
             next_due_trigger = "mileage"
         elif date_progress is not None:
@@ -466,10 +461,7 @@ class VehicleMaintenanceManager:
             raise ValueError("name is required")
         if vehicle.odometer_source_type == SOURCE_ENTITY and not vehicle.odometer_entity:
             raise ValueError("odometer_entity is required for entity-backed vehicles")
-        if (
-            vehicle.odometer_source_type == SOURCE_MANUAL
-            and vehicle.manual_odometer is None
-        ):
+        if vehicle.odometer_source_type == SOURCE_MANUAL and vehicle.manual_odometer is None:
             raise ValueError("manual_odometer is required for manual vehicles")
         if vehicle.odometer_source_type == SOURCE_ENTITY:
             self.validate_vehicle_odometer_entity(
@@ -543,9 +535,7 @@ class VehicleMaintenanceManager:
             vehicle_id=vehicle_id,
             title=title,
             interval_miles=interval_miles,
-            due_soon_miles=(
-                int(task.due_soon_miles) if task.due_soon_miles is not None else None
-            ),
+            due_soon_miles=(int(task.due_soon_miles) if task.due_soon_miles is not None else None),
             interval_months=interval_months,
             interval_days=interval_days,
             last_service_mileage=last_service_mileage,
@@ -565,11 +555,11 @@ class VehicleMaintenanceManager:
         if self.add_number_entities:
             from .number import (
                 TaskCompletionMileageNumber,
+                TaskDueSoonMilesNumber,
                 TaskIntervalDaysNumber,
                 TaskIntervalMilesNumber,
                 TaskIntervalMonthsNumber,
                 TaskLastServiceMileageNumber,
-                TaskDueSoonMilesNumber,
                 TaskNextDueMileageOverrideNumber,
             )
 
@@ -718,25 +708,20 @@ class VehicleMaintenanceManager:
         ):
             raise ValueError("A task must have interval_miles, interval_months, or interval_days")
 
-        if (
-            updated_task.interval_miles is not None
-            and updated_task.last_service_mileage is None
-        ):
+        if updated_task.interval_miles is not None and updated_task.last_service_mileage is None:
             current_mileage = self.get_current_mileage(updated_task.vehicle_id)
             if current_mileage is None:
-                odometer_error = self.get_vehicle_odometer_details(
-                    updated_task.vehicle_id
-                ).get("error")
+                odometer_error = self.get_vehicle_odometer_details(updated_task.vehicle_id).get(
+                    "error"
+                )
                 raise ValueError(
                     odometer_error
-                    or "last_service_mileage is required when enabling mileage tracking without a current odometer value"
+                    or "last_service_mileage is required when enabling mileage tracking "
+                    "without a current odometer value"
                 )
             updated_task = replace(updated_task, last_service_mileage=current_mileage)
 
-        if (
-            updated_task.interval_months is not None
-            and updated_task.last_service_date is None
-        ):
+        if updated_task.interval_months is not None and updated_task.last_service_date is None:
             updated_task = replace(updated_task, last_service_date=date.today().isoformat())
 
         if (
@@ -774,7 +759,8 @@ class VehicleMaintenanceManager:
             odometer_error = self.get_vehicle_odometer_details(task.vehicle_id).get("error")
             raise ValueError(
                 odometer_error
-                or f"No current mileage available for vehicle {task.vehicle_id}; completed_mileage is required"
+                or f"No current mileage available for vehicle {task.vehicle_id}; "
+                "completed_mileage is required"
             )
 
         completed_date = completed_date or date.today()
@@ -851,9 +837,7 @@ class VehicleMaintenanceManager:
         await self.async_refresh_vehicle(vehicle_id)
         return record
 
-    async def async_update_service_history(
-        self, service_id: str, updates: dict[str, Any]
-    ) -> None:
+    async def async_update_service_history(self, service_id: str, updates: dict[str, Any]) -> None:
         record = self.get_service_history_record(service_id)
         if record is None:
             raise ValueError(f"Unknown service_id: {service_id}")
@@ -974,9 +958,7 @@ class VehicleMaintenanceManager:
         await self.async_refresh_form_entities()
 
     def get_gas_purchase(self, purchase_id: str) -> GasPurchaseRecord | None:
-        return next(
-            (r for r in self.store.gas_purchases if r.purchase_id == purchase_id), None
-        )
+        return next((r for r in self.store.gas_purchases if r.purchase_id == purchase_id), None)
 
     async def async_add_gas_purchase(
         self,
@@ -1041,9 +1023,14 @@ class VehicleMaintenanceManager:
     ) -> None:
         try:
             import asyncio as _asyncio
+
             script = "/config/shell_scripts/append_gas_to_sheet.py"
             proc = await _asyncio.create_subprocess_exec(
-                "python3", script, vehicle_name, str(total_cost), purchase_date,
+                "python3",
+                script,
+                vehicle_name,
+                str(total_cost),
+                purchase_date,
                 stdout=_asyncio.subprocess.PIPE,
                 stderr=_asyncio.subprocess.PIPE,
             )
@@ -1065,9 +1052,7 @@ class VehicleMaintenanceManager:
         except Exception:  # noqa: BLE001
             _LOGGER.exception("Failed to append gas purchase to Google Sheet")
 
-    async def async_update_gas_purchase(
-        self, purchase_id: str, updates: dict[str, Any]
-    ) -> None:
+    async def async_update_gas_purchase(self, purchase_id: str, updates: dict[str, Any]) -> None:
         record = self.get_gas_purchase(purchase_id)
         if record is None:
             raise ValueError(f"Unknown purchase_id: {purchase_id}")
@@ -1077,7 +1062,9 @@ class VehicleMaintenanceManager:
         normalized: dict[str, Any] = {}
         for key in ("purchase_date", "notes"):
             if key in updates:
-                normalized[key] = str(updates[key]).strip() or (record.purchase_date if key == "purchase_date" else "")
+                normalized[key] = str(updates[key]).strip() or (
+                    record.purchase_date if key == "purchase_date" else ""
+                )
         for key in ("gallons", "total_cost", "price_per_gallon", "mileage"):
             if key in updates:
                 val = updates[key]
@@ -1091,11 +1078,12 @@ class VehicleMaintenanceManager:
             and updated.total_cost is not None
             and updated.gallons
         ):
-            updated = replace(updated, price_per_gallon=round(updated.total_cost / updated.gallons, 4))
+            updated = replace(
+                updated, price_per_gallon=round(updated.total_cost / updated.gallons, 4)
+            )
 
         self.store.gas_purchases = [
-            updated if r.purchase_id == purchase_id else r
-            for r in self.store.gas_purchases
+            updated if r.purchase_id == purchase_id else r for r in self.store.gas_purchases
         ]
         await self.store.async_save()
 
@@ -1113,10 +1101,7 @@ class VehicleMaintenanceManager:
         self._vehicle_unsubs.clear()
 
         for vehicle in self.store.vehicles.values():
-            if (
-                vehicle.odometer_source_type == SOURCE_ENTITY
-                and vehicle.odometer_entity
-            ):
+            if vehicle.odometer_source_type == SOURCE_ENTITY and vehicle.odometer_entity:
                 self._vehicle_unsubs[vehicle.vehicle_id] = async_track_state_change_event(
                     self.hass,
                     [vehicle.odometer_entity],

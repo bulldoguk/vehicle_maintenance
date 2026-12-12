@@ -221,8 +221,7 @@ class TaskClearNextDueOverrideButton(ButtonEntity):
     def available(self) -> bool:
         task = self.manager.get_task(self.task_id)
         return task is not None and (
-            task.next_due_mileage_override is not None
-            or task.next_due_date_override is not None
+            task.next_due_mileage_override is not None or task.next_due_date_override is not None
         )
 
     @property

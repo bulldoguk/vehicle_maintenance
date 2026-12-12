@@ -29,7 +29,9 @@ def _get_manager(hass: HomeAssistant) -> VehicleMaintenanceManager:
     return entries[0].runtime_data
 
 
-def _serialize_vehicle(manager: VehicleMaintenanceManager, vehicle: VehicleRecord) -> dict[str, Any]:
+def _serialize_vehicle(
+    manager: VehicleMaintenanceManager, vehicle: VehicleRecord
+) -> dict[str, Any]:
     odometer = manager.get_vehicle_odometer_details(vehicle.vehicle_id)
     return {
         "vehicle_id": vehicle.vehicle_id,
@@ -53,7 +55,13 @@ def _serialize_task(manager: VehicleMaintenanceManager, task: TaskRecord) -> dic
     has_months = task.interval_months is not None
     has_days = task.interval_days is not None
     has_time = has_months or has_days
-    rule = "Mileage or Time" if has_miles and has_time else "Mileage Only" if has_miles else "Time Only"
+    rule = (
+        "Mileage or Time"
+        if has_miles and has_time
+        else "Mileage Only"
+        if has_miles
+        else "Time Only"
+    )
     due_reason = task_state.get("due_reason", "none")
     next_due_trigger = task_state.get("next_due_trigger", "none")
     status_detail = ""
@@ -175,13 +183,9 @@ def websocket_get_dashboard(
         msg["id"],
         {
             "vehicles": [
-                _serialize_vehicle(manager, vehicle)
-                for vehicle in manager.get_vehicle_records()
+                _serialize_vehicle(manager, vehicle) for vehicle in manager.get_vehicle_records()
             ],
-            "tasks": [
-                _serialize_task(manager, task)
-                for task in manager.get_task_records()
-            ],
+            "tasks": [_serialize_task(manager, task) for task in manager.get_task_records()],
             "service_history": [
                 _serialize_service_history(record)
                 for record in manager.get_service_history_records()

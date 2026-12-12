@@ -4,23 +4,23 @@ from __future__ import annotations
 
 from datetime import date
 
+import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import entity_registry as er
-from homeassistant.util import slugify
 from homeassistant.util import dt as dt_util
-import voluptuous as vol
+from homeassistant.util import slugify
 
 from .const import (
     DOMAIN,
     ODOMETER_SOURCES,
     PLATFORMS,
+    SERVICE_ADD_GAS_PURCHASE,
     SERVICE_ADD_TASK,
     SERVICE_ADD_VEHICLE,
-    SERVICE_DELETE_VEHICLE,
-    SERVICE_ADD_GAS_PURCHASE,
     SERVICE_DELETE_GAS_PURCHASE,
     SERVICE_DELETE_TASK,
+    SERVICE_DELETE_VEHICLE,
     SERVICE_MARK_TASK_COMPLETED,
     SERVICE_SET_ODOMETER,
     SERVICE_UPDATE_GAS_PURCHASE,
@@ -42,9 +42,7 @@ ADD_VEHICLE_SCHEMA = vol.Schema(
         vol.Required("odometer_source_type"): vol.In(ODOMETER_SOURCES),
         vol.Optional("odometer_entity"): str,
         vol.Optional("manual_odometer"): vol.Coerce(float),
-        vol.Optional("due_soon_miles", default=250): vol.All(
-            vol.Coerce(int), vol.Range(min=0)
-        ),
+        vol.Optional("due_soon_miles", default=250): vol.All(vol.Coerce(int), vol.Range(min=0)),
         vol.Optional("notes", default=""): str,
     }
 )
@@ -394,7 +392,14 @@ def _async_register_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
         manager = _get_manager()
         updates = {
             k: call.data[k]
-            for k in ("purchase_date", "gallons", "total_cost", "price_per_gallon", "mileage", "notes")
+            for k in (
+                "purchase_date",
+                "gallons",
+                "total_cost",
+                "price_per_gallon",
+                "mileage",
+                "notes",
+            )
             if k in call.data
         }
         await manager.async_update_gas_purchase(call.data["purchase_id"], updates)
@@ -406,9 +411,7 @@ def _async_register_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
     hass.services.async_register(
         DOMAIN, SERVICE_ADD_VEHICLE, async_add_vehicle, schema=ADD_VEHICLE_SCHEMA
     )
-    hass.services.async_register(
-        DOMAIN, SERVICE_ADD_TASK, async_add_task, schema=ADD_TASK_SCHEMA
-    )
+    hass.services.async_register(DOMAIN, SERVICE_ADD_TASK, async_add_task, schema=ADD_TASK_SCHEMA)
     hass.services.async_register(
         DOMAIN, SERVICE_DELETE_VEHICLE, async_delete_vehicle, schema=DELETE_VEHICLE_SCHEMA
     )
