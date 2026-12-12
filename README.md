@@ -1,5 +1,7 @@
 # Vehicle Maintenance
 
+[![Validate](https://github.com/bulldoguk/vehicle_maintenance/actions/workflows/validate.yml/badge.svg)](https://github.com/bulldoguk/vehicle_maintenance/actions/workflows/validate.yml)
+
 `vehicle_maintenance` is a Home Assistant custom integration for mileage-based vehicle maintenance tracking.
 
 It is designed for setups where some vehicles already expose odometer entities in Home Assistant and others need manual odometer updates.
@@ -38,10 +40,10 @@ Add a vehicle:
 ```yaml
 service: vehicle_maintenance.add_vehicle
 data:
-  vehicle_id: silverado
-  name: Silverado 2500HD
+  vehicle_id: my_truck
+  name: My Truck
   odometer_source_type: entity
-  odometer_entity: sensor.2026_chevrolet_silverado_2500hd_odo_read_mi
+  odometer_entity: sensor.my_truck_odometer
   due_soon_miles: 250
 ```
 
@@ -50,7 +52,7 @@ Add an oil change task:
 ```yaml
 service: vehicle_maintenance.add_task
 data:
-  vehicle_id: silverado
+  vehicle_id: my_truck
   title: Oil Change
   interval_miles: 5000
   interval_months: 12
@@ -62,7 +64,7 @@ Add a tire rotation task:
 ```yaml
 service: vehicle_maintenance.add_task
 data:
-  vehicle_id: silverado
+  vehicle_id: my_truck
   title: Tire Rotation
   interval_miles: 7500
   icon: mdi:tire
@@ -73,7 +75,7 @@ Mark a task completed:
 ```yaml
 service: vehicle_maintenance.mark_task_completed
 data:
-  task_id: silverado_oil_change
+  task_id: my_truck_oil_change
 ```
 
 Set a manual odometer:

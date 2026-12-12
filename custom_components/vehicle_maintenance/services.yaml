@@ -40,6 +40,16 @@ add_vehicle:
           min: 0
           mode: box
 
+delete_vehicle:
+  name: Delete Vehicle
+  description: Delete a vehicle and all of its maintenance tasks.
+  fields:
+    vehicle_id:
+      name: Vehicle ID
+      required: true
+      selector:
+        text:
+
 add_task:
   name: Add Task
   description: Add a vehicle maintenance task.
@@ -68,6 +78,14 @@ add_task:
         number:
           min: 1
           mode: box
+    due_soon_miles:
+      name: Due Soon Miles
+      description: Optional task-specific due-soon threshold. Falls back to the vehicle setting when omitted.
+      required: false
+      selector:
+        number:
+          min: 0
+          mode: box
     last_service_mileage:
       name: Last Service Mileage
       required: false
@@ -80,11 +98,138 @@ add_task:
       required: false
       selector:
         date:
+    category:
+      name: Category
+      required: false
+      selector:
+        select:
+          options:
+            - general
+            - fluids
+            - filters
+            - tires
+            - ignition
+            - inspection
+            - brakes
+            - battery
     icon:
       name: Icon
       required: false
       selector:
         icon:
+
+update_task:
+  name: Update Task
+  description: Update an existing vehicle maintenance task.
+  fields:
+    task_id:
+      name: Task ID
+      required: false
+      selector:
+        text:
+    entity_id:
+      name: Entity ID
+      required: false
+      selector:
+        entity:
+          domain: binary_sensor
+    title:
+      name: Title
+      required: false
+      selector:
+        text:
+    interval_miles:
+      name: Interval Miles
+      required: false
+      selector:
+        number:
+          min: 1
+          mode: box
+    interval_months:
+      name: Interval Months
+      required: false
+      selector:
+        number:
+          min: 1
+          mode: box
+    due_soon_miles:
+      name: Due Soon Miles
+      description: Optional task-specific due-soon threshold. Set to 0 or clear to use the vehicle default.
+      required: false
+      selector:
+        number:
+          min: 0
+          mode: box
+    last_service_mileage:
+      name: Last Service Mileage
+      required: false
+      selector:
+        number:
+          min: 0
+          mode: box
+    last_service_date:
+      name: Last Service Date
+      required: false
+      selector:
+        date:
+    category:
+      name: Category
+      required: false
+      selector:
+        select:
+          options:
+            - general
+            - fluids
+            - filters
+            - tires
+            - ignition
+            - inspection
+            - brakes
+            - battery
+    icon:
+      name: Icon
+      required: false
+      selector:
+        icon:
+    notes:
+      name: Notes
+      required: false
+      selector:
+        text:
+    next_due_mileage_override:
+      name: Next Due Mileage Override
+      description: One-time next-service mileage target. Cleared automatically after completion.
+      required: false
+      selector:
+        number:
+          min: 0
+          mode: box
+    next_due_date_override:
+      name: Next Due Date Override
+      description: One-time next-service date target. Cleared automatically after completion.
+      required: false
+      selector:
+        date:
+    clear_interval_miles:
+      name: Clear Interval Miles
+      required: false
+      selector:
+        boolean:
+    clear_interval_months:
+      name: Clear Interval Months
+      required: false
+      selector:
+        boolean:
+    clear_next_due_mileage_override:
+      name: Clear Next Due Mileage Override
+      required: false
+      selector:
+        boolean:
+    clear_next_due_date_override:
+      name: Clear Next Due Date Override
+      required: false
+      selector:
+        boolean:
 
 set_odometer:
   name: Set Odometer
@@ -130,3 +275,179 @@ mark_task_completed:
       required: false
       selector:
         date:
+    cost:
+      name: Service Cost
+      required: false
+      selector:
+        number:
+          min: 0
+          mode: box
+    notes:
+      name: Service Notes
+      required: false
+      selector:
+        text:
+
+update_service_history:
+  name: Update Service History
+  description: Update a completed service-history record without changing the recurring task definition.
+  fields:
+    service_id:
+      name: Service ID
+      required: true
+      selector:
+        text:
+    task_title:
+      name: Service Title
+      required: false
+      selector:
+        text:
+    completed_mileage:
+      name: Completed Mileage
+      required: false
+      selector:
+        number:
+          min: 0
+          mode: box
+    completed_date:
+      name: Completed Date
+      required: false
+      selector:
+        date:
+    cost:
+      name: Service Cost
+      required: false
+      selector:
+        number:
+          min: 0
+          mode: box
+    notes:
+      name: Service Notes
+      required: false
+      selector:
+        text:
+
+delete_task:
+  name: Delete Task
+  description: Delete an existing vehicle maintenance task.
+  fields:
+    task_id:
+      name: Task ID
+      required: false
+      selector:
+        text:
+    entity_id:
+      name: Entity ID
+      required: false
+      selector:
+        entity:
+          domain: binary_sensor
+
+add_gas_purchase:
+  name: Add Gas Purchase
+  description: Log a fuel fill-up for a vehicle.
+  fields:
+    vehicle_id:
+      name: Vehicle ID
+      required: true
+      selector:
+        text:
+    purchase_date:
+      name: Purchase Date
+      description: Date of fill-up (YYYY-MM-DD). Defaults to today.
+      required: false
+      selector:
+        date:
+    gallons:
+      name: Gallons
+      required: false
+      selector:
+        number:
+          min: 0
+          step: 0.001
+          mode: box
+    total_cost:
+      name: Total Cost
+      required: false
+      selector:
+        number:
+          min: 0
+          step: 0.01
+          mode: box
+    price_per_gallon:
+      name: Price Per Gallon
+      required: false
+      selector:
+        number:
+          min: 0
+          step: 0.001
+          mode: box
+    notes:
+      name: Notes
+      required: false
+      selector:
+        text:
+          multiline: true
+
+update_gas_purchase:
+  name: Update Gas Purchase
+  description: Edit an existing fuel purchase record.
+  fields:
+    purchase_id:
+      name: Purchase ID
+      required: true
+      selector:
+        text:
+    purchase_date:
+      name: Purchase Date
+      required: false
+      selector:
+        date:
+    gallons:
+      name: Gallons
+      required: false
+      selector:
+        number:
+          min: 0
+          step: 0.001
+          mode: box
+    total_cost:
+      name: Total Cost
+      required: false
+      selector:
+        number:
+          min: 0
+          step: 0.01
+          mode: box
+    price_per_gallon:
+      name: Price Per Gallon
+      required: false
+      selector:
+        number:
+          min: 0
+          step: 0.001
+          mode: box
+    mileage:
+      name: Mileage
+      required: false
+      selector:
+        number:
+          min: 0
+          step: 0.1
+          mode: box
+    notes:
+      name: Notes
+      required: false
+      selector:
+        text:
+          multiline: true
+
+delete_gas_purchase:
+  name: Delete Gas Purchase
+  description: Remove a fuel purchase record.
+  fields:
+    purchase_id:
+      name: Purchase ID
+      required: true
+      selector:
+        text:
