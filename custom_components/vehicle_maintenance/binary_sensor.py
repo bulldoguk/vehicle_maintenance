@@ -32,7 +32,6 @@ class VehicleMaintenanceTaskBinarySensor(BinarySensorEntity):
     """Represent a vehicle maintenance task."""
 
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
-    _attr_icon = "mdi:car-wrench"
 
     def __init__(self, manager: VehicleMaintenanceManager, task_id: str) -> None:
         self.manager = manager
@@ -56,5 +55,11 @@ class VehicleMaintenanceTaskBinarySensor(BinarySensorEntity):
         return bool(self.manager.get_task_state(self.task_id)["is_due"])
 
     @property
+    def icon(self) -> str | None:
+        return self.manager.get_task_icon(self.task_id)
+
+    @property
     def extra_state_attributes(self) -> dict:
-        return self.manager.get_task_state(self.task_id)["attributes"]
+        attrs = self.manager.get_task_state(self.task_id)["attributes"]
+        attrs["task_id"] = self.task_id
+        return attrs

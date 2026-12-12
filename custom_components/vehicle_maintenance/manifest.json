@@ -1,10 +1,11 @@
 {
   "domain": "vehicle_maintenance",
   "name": "Vehicle Maintenance",
-  "version": "0.1.0",
-  "documentation": "https://github.com/bulldoguk/vehicle_maintenance",
-  "issue_tracker": "https://github.com/bulldoguk/vehicle_maintenance/issues",
+  "codeowners": ["@bulldoguk"],
+  "config_flow": true,
   "dependencies": [],
-  "codeowners": [],
-  "config_flow": true
+  "documentation": "https://github.com/bulldoguk/vehicle_maintenance",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/bulldoguk/vehicle_maintenance/issues",
+  "version": "0.2.0"
 }

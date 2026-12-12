@@ -1,5 +1,7 @@
 # Vehicle Maintenance
 
+[![Validate](https://github.com/bulldoguk/vehicle_maintenance/actions/workflows/validate.yml/badge.svg)](https://github.com/bulldoguk/vehicle_maintenance/actions/workflows/validate.yml)
+
 `vehicle_maintenance` is a Home Assistant custom integration for mileage-based vehicle maintenance tracking.
 
 It is designed for setups where some vehicles already expose odometer entities in Home Assistant and others need manual odometer updates.
