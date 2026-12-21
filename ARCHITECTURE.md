@@ -47,16 +47,15 @@ Each vehicle should have:
 
 Examples:
 
-- `silverado`
-  - name: `Silverado 2500HD`
+- `farm_truck`
+  - name: `Farm Truck`
   - source: `entity`
-  - odometer entity: `sensor.2026_chevrolet_silverado_2500hd_odo_read_mi`
+  - odometer entity: `sensor.farm_truck_odometer`
 
-- `traverse`
-  - name: `Traverse`
+- `family_car`
+  - name: `Family Car`
   - source: `entity`
-  - odometer entity: `sensor.2023_chevrolet_traverse_odometer`
-  - exact entity name to confirm during implementation
+  - odometer entity: `sensor.family_car_odometer`
 
 - `manual_vehicle_1`
   - name: `Trailer`
@@ -89,14 +88,14 @@ Each task should have:
 
 Examples:
 
-- `silverado_oil_change`
-  - vehicle: `silverado`
+- `farm_truck_oil_change`
+  - vehicle: `farm_truck`
   - title: `Oil Change`
   - interval_miles: `5000`
   - interval_months: `12`
 
-- `silverado_tire_rotation`
-  - vehicle: `silverado`
+- `farm_truck_tire_rotation`
+  - vehicle: `farm_truck`
   - title: `Tire Rotation`
   - interval_miles: `7500`
 
@@ -243,10 +242,10 @@ Suggested storage structure:
 {
   "vehicles": [
     {
-      "vehicle_id": "silverado",
-      "name": "Silverado 2500HD",
+      "vehicle_id": "farm_truck",
+      "name": "Farm Truck",
       "odometer_source_type": "entity",
-      "odometer_entity": "sensor.2026_chevrolet_silverado_2500hd_odo_read_mi",
+      "odometer_entity": "sensor.farm_truck_odometer",
       "manual_odometer": null,
       "due_soon_miles": 250,
       "unit": "mi",
@@ -255,8 +254,8 @@ Suggested storage structure:
   ],
   "tasks": [
     {
-      "task_id": "silverado_oil_change",
-      "vehicle_id": "silverado",
+      "task_id": "farm_truck_oil_change",
+      "vehicle_id": "farm_truck",
       "title": "Oil Change",
       "interval_miles": 5000,
       "interval_months": 12,
@@ -348,7 +347,7 @@ Best fit with the current repo:
 - add a vehicle maintenance section or subview to `dashboards/tablet.yaml`
 - show due tasks with attributes like:
   - `Oil Change`
-  - `Silverado 2500HD`
+  - `Farm Truck`
   - `312 miles remaining`
 
 For manual vehicles:
@@ -360,7 +359,7 @@ For manual vehicles:
 
 1. Build integration skeleton and storage
 2. Add one entity-backed vehicle
-   - Silverado
+   - Farm Truck
 3. Add one manual vehicle
 4. Add two tasks
    - oil change
@@ -371,7 +370,6 @@ For manual vehicles:
 
 ## Open Questions
 
-- Confirm the Traverse odometer entity ID
 - Decided: manual vehicles will support direct `set_odometer`
 - Decided: `interval_months` is part of MVP
 - Decided: due-soon starts as an attribute using a vehicle-level `due_soon_miles` default of `250`

@@ -1471,7 +1471,7 @@ class VehicleMaintenancePanel extends HaPanelBase {
             </ul>
 
             <h2>Vehicle Setup</h2>
-            <div class="helper">Vehicle ID is the stable internal key, like <code>silverado</code>. Display Name is the human-friendly label shown in the UI.</div>
+            <div class="helper">Vehicle ID is the stable internal key, like <code>farm_truck</code>. Display Name is the human-friendly label shown in the UI.</div>
             <div class="field-grid">
               <label>Vehicle ID<input .value=${vf.vehicle_id} @input=${(e) => this._onVehicleField("vehicle_id", e)} /></label>
               <label>Display Name<input .value=${vf.name} @input=${(e) => this._onVehicleField("name", e)} /></label>
