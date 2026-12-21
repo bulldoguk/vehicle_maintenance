@@ -12,7 +12,7 @@ from homeassistant.components.text import DOMAIN as TEXT_DOMAIN
 
 DOMAIN = "vehicle_maintenance"
 NAME = "Vehicle Maintenance"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 PANEL_URL = "vehicle-maintenance"
 PANEL_API_PATH = "/vehicle_maintenance_static"
 PANEL_API_URL = f"{PANEL_API_PATH}/main.js?v={VERSION}"
